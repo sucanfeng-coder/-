@@ -1,0 +1,8 @@
+import { PrismaClient, Prisma } from '@prisma/client';
+declare global {
+    var __prisma: PrismaClient | undefined;
+}
+export declare const prisma: PrismaClient<Prisma.PrismaClientOptions, never, import("@prisma/client/runtime/library").DefaultArgs>;
+export declare function connectDatabase(): Promise<void>;
+export declare function disconnectDatabase(): Promise<void>;
+//# sourceMappingURL=database.d.ts.map

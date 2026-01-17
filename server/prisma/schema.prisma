@@ -1,0 +1,499 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String             @id @default(cuid())
+  username         String             @unique
+  email            String             @unique
+  passwordHash     String             @map("password_hash")
+  role             String
+  name             String
+  avatarUrl        String?            @map("avatar_url")
+  points           Int                @default(0)
+  totalPoints      Int                @default(0) @map("total_points")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  enrolledClasses  ClassStudent[]
+  teachingClasses  Class[]            @relation("TeacherClasses")
+  exchangeRecords  ExchangeRecord[]
+  createdExercises Exercise[]
+  learningProgress LearningProgress[]
+  motionAnalyses   MotionAnalysis[]
+  pointRecords     PointRecord[]
+  practiceAttempts PracticeAttempt[]
+  createdQuestions Question[]
+  skillMastery     SkillMastery[]
+  testRecords      TestRecord[]
+  uploadedVideos   Video[]            @relation("UploadedVideos")
+
+  @@index([email])
+  @@index([role])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Class {
+  id        String         @id @default(cuid())
+  name      String
+  teacherId String         @map("teacher_id")
+  semester  String
+  createdAt DateTime       @default(now()) @map("created_at")
+  students  ClassStudent[]
+  teacher   User           @relation("TeacherClasses", fields: [teacherId], references: [id])
+
+  @@index([teacherId])
+  @@index([semester])
+  @@map("classes")
+}
+
+model ClassStudent {
+  classId    String   @map("class_id")
+  studentId  String   @map("student_id")
+  enrolledAt DateTime @default(now()) @map("enrolled_at")
+  student    User     @relation(fields: [studentId], references: [id])
+  class      Class    @relation(fields: [classId], references: [id])
+
+  @@id([classId, studentId])
+  @@index([classId])
+  @@index([studentId])
+  @@map("class_students")
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  totalWeeks  Int      @map("total_weeks")
+  createdAt   DateTime @default(now()) @map("created_at")
+  lessons     Lesson[]
+
+  @@map("courses")
+}
+
+model Lesson {
+  id                 String              @id @default(cuid())
+  courseId           String              @map("course_id")
+  weekNumber         Int                 @map("week_number")
+  title              String
+  technique          String
+  objectives         String
+  createdAt          DateTime            @default(now()) @map("created_at")
+  learningObjectives LearningObjective[]
+  learningProgress   LearningProgress[]
+  course             Course              @relation(fields: [courseId], references: [id])
+  motionAnalyses     MotionAnalysis[]
+  testRecords        TestRecord[]
+
+  @@map("lessons")
+}
+
+model LearningObjective {
+  id          String @id @default(cuid())
+  lessonId    String @map("lesson_id")
+  dimension   String
+  description String
+  weight      Float  @default(1.0)
+  lesson      Lesson @relation(fields: [lessonId], references: [id])
+
+  @@map("learning_objectives")
+}
+
+model TestRecord {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  lessonId    String   @map("lesson_id")
+  testType    String   @map("test_type")
+  answers     String
+  score       Int
+  completedAt DateTime @default(now()) @map("completed_at")
+  lesson      Lesson   @relation(fields: [lessonId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([lessonId])
+  @@index([userId, testType])
+  @@index([completedAt])
+  @@map("test_records")
+}
+
+model MotionAnalysis {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  lessonId       String   @map("lesson_id")
+  reportData     String   @map("report_data")
+  analysisResult String   @map("analysis_result")
+  technicalLevel Int      @map("technical_level")
+  keyIssues      String   @map("key_issues")
+  createdAt      DateTime @default(now()) @map("created_at")
+  lesson         Lesson   @relation(fields: [lessonId], references: [id])
+  user           User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([lessonId])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("motion_analyses")
+}
+
+model LearningProgress {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  lessonId       String   @map("lesson_id")
+  currentStep    String   @map("current_step")
+  stepData       String?  @map("step_data")
+  completedSteps String   @map("completed_steps")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  lesson         Lesson   @relation(fields: [lessonId], references: [id])
+  user           User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+  @@map("learning_progress")
+}
+
+model Question {
+  id              String   @id @default(cuid())
+  technique       String
+  questionType    String   @map("question_type")
+  content         String
+  options         String?
+  correctAnswer   String?  @map("correct_answer")
+  difficultyLevel Int      @default(1) @map("difficulty_level")
+  createdBy       String   @map("created_by")
+  createdAt       DateTime @default(now()) @map("created_at")
+  creator         User     @relation(fields: [createdBy], references: [id])
+
+  @@index([technique])
+  @@index([difficultyLevel])
+  @@index([createdBy])
+  @@map("question_bank")
+}
+
+model Exercise {
+  id              String   @id @default(cuid())
+  name            String
+  technique       String
+  description     String
+  difficultyLevel Int      @map("difficulty_level")
+  targetStage     String   @map("target_stage")
+  setsReps        String   @map("sets_reps")
+  keyPoints       String   @map("key_points")
+  createdBy       String   @map("created_by")
+  createdAt       DateTime @default(now()) @map("created_at")
+  creator         User     @relation(fields: [createdBy], references: [id])
+
+  @@index([technique])
+  @@index([difficultyLevel])
+  @@index([createdBy])
+  @@map("exercise_library")
+}
+
+model Video {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  filename     String
+  fileUrl      String   @map("file_url")
+  thumbnailUrl String?  @map("thumbnail_url")
+  duration     Int?
+  fileSize     Int?     @map("file_size")
+  category     String
+  technique    String
+  difficulty   String   @default("初级")
+  tags         String?
+  views        Int      @default(0)
+  rating       Float    @default(0)
+  status       String   @default("active")
+  uploadedBy   String   @map("uploaded_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  uploader     User     @relation("UploadedVideos", fields: [uploadedBy], references: [id])
+
+  @@index([category])
+  @@index([technique])
+  @@index([uploadedBy])
+  @@index([status])
+  @@index([createdAt])
+  @@map("videos")
+}
+
+model ShopItem {
+  id              String           @id @default(cuid())
+  name            String
+  description     String?
+  imageUrl        String?          @map("image_url")
+  category        String
+  price           Int
+  stock           Int              @default(-1)
+  isHot           Boolean          @default(false) @map("is_hot")
+  isNew           Boolean          @default(false) @map("is_new")
+  status          String           @default("active")
+  sortOrder       Int              @default(0) @map("sort_order")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  exchangeRecords ExchangeRecord[]
+
+  @@map("shop_items")
+}
+
+model PointRecord {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  amount      Int
+  type        String
+  source      String
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([userId, type])
+  @@index([createdAt])
+  @@map("point_records")
+}
+
+model ExchangeRecord {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  itemId     String   @map("item_id")
+  quantity   Int      @default(1)
+  pointsCost Int      @map("points_cost")
+  status     String   @default("pending")
+  code       String?
+  note       String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  item       ShopItem @relation(fields: [itemId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([itemId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("exchange_records")
+}
+
+model SkillMastery {
+  id             String    @id @default(cuid())
+  userId         String    @map("user_id")
+  skillId        String    @map("skill_id")
+  skillName      String    @map("skill_name")
+  mastery        Float     @default(0)
+  attempts       Int       @default(0)
+  totalHits      Int       @default(0) @map("total_hits")
+  totalTrials    Int       @default(0) @map("total_trials")
+  lastScore      Float?    @map("last_score")
+  lastPracticeAt DateTime? @map("last_practice_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  user           User      @relation(fields: [userId], references: [id])
+
+  @@unique([userId, skillId])
+  @@index([userId])
+  @@index([skillId])
+  @@map("skill_mastery")
+}
+
+model PracticeAttempt {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  skillId   String   @map("skill_id")
+  week      Int?
+  context   String?
+  hitCount  Int      @map("hit_count")
+  total     Int
+  score     Float
+  errorTag1 String?  @map("error_tag_1")
+  errorTag2 String?  @map("error_tag_2")
+  videoUrl  String?  @map("video_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([skillId])
+  @@index([userId, skillId])
+  @@map("practice_attempts")
+}
+
+model TrainingPrescription {
+  id         String   @id @default(cuid())
+  studentId  String   @map("student_id")
+  focusAreas String
+  exercises  String
+  duration   String
+  difficulty String
+  createdAt  DateTime @default(now()) @map("created_at")
+  expiresAt  DateTime @map("expires_at")
+
+  @@index([studentId])
+  @@index([createdAt])
+  @@index([expiresAt])
+  @@map("training_prescriptions")
+}
+
+model LevelSession {
+  id            String    @id @default(cuid())
+  studentId     String    @map("student_id")
+  levelId       String    @map("level_id")
+  currentStage  Int       @default(0) @map("current_stage")
+  stageProgress String    @map("stage_progress")
+  startedAt     DateTime  @default(now()) @map("started_at")
+  completedAt   DateTime? @map("completed_at")
+
+  @@index([studentId])
+  @@index([levelId])
+  @@index([startedAt])
+  @@index([studentId, levelId])
+  @@map("level_sessions")
+}
+
+model AssessmentResult {
+  id             String   @id @default(cuid())
+  studentId      String   @map("student_id")
+  assessmentType String   @map("assessment_type")
+  levelId        String?  @map("level_id")
+  topicId        String?  @map("topic_id")
+  score          Float
+  totalQuestions Int      @map("total_questions")
+  correctAnswers Int      @map("correct_answers")
+  answers        String
+  feedback       String
+  completedAt    DateTime @default(now()) @map("completed_at")
+
+  @@index([studentId])
+  @@index([assessmentType])
+  @@index([completedAt])
+  @@index([studentId, assessmentType])
+  @@map("assessment_results")
+}
+
+model StudentAchievement {
+  id            String   @id @default(cuid())
+  studentId     String   @map("student_id")
+  achievementId String   @map("achievement_id")
+  title         String
+  description   String
+  iconUrl       String   @map("icon_url")
+  rarity        String
+  unlockedAt    DateTime @default(now()) @map("unlocked_at")
+
+  @@index([studentId])
+  @@map("student_achievements")
+}
+
+model LearningActivity {
+  id           String    @id @default(cuid())
+  studentId    String    @map("student_id")
+  activityType String    @map("activity_type")
+  activityId   String    @map("activity_id")
+  status       String
+  score        Float?
+  timeSpent    Int       @map("time_spent")
+  metadata     String?
+  startedAt    DateTime  @default(now()) @map("started_at")
+  completedAt  DateTime? @map("completed_at")
+
+  @@index([studentId])
+  @@index([activityType])
+  @@index([studentId, activityType])
+  @@index([studentId, startedAt])
+  @@index([startedAt])
+  @@map("learning_activities")
+}
+
+model CourseProgress {
+  id             String    @id @default(cuid())
+  studentId      String    @map("student_id")
+  topicId        String    @map("topic_id")
+  completed      Boolean   @default(false)
+  timeSpent      Int       @default(0) @map("time_spent")
+  lastAccessedAt DateTime  @updatedAt @map("last_accessed_at")
+  completedAt    DateTime? @map("completed_at")
+
+  @@unique([studentId, topicId])
+  @@index([studentId])
+  @@index([topicId])
+  @@index([studentId, completed])
+  @@map("course_progress")
+}
+
+model Topic {
+  id                 String     @id @default(cuid())
+  title              String
+  description        String
+  category           String
+  difficulty         Int
+  estimatedDuration  Int        @map("estimated_duration")
+  learningObjectives String     @map("learning_objectives")
+  createdAt          DateTime   @default(now()) @map("created_at")
+  updatedAt          DateTime   @updatedAt @map("updated_at")
+  resources          Resource[]
+
+  @@map("topics")
+}
+
+model Resource {
+  id        String   @id @default(cuid())
+  topicId   String   @map("topic_id")
+  type      String
+  title     String
+  url       String?
+  content   String?
+  duration  Int?
+  metadata  String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  topic     Topic    @relation(fields: [topicId], references: [id])
+
+  @@index([topicId])
+  @@map("resources")
+}
+
+model Level {
+  id                 String   @id @default(cuid())
+  levelNumber        Int      @unique @map("level_number")
+  title              String
+  description        String
+  difficulty         Int
+  estimatedDuration  Int      @map("estimated_duration")
+  prerequisites      String
+  learningObjectives String   @map("learning_objectives")
+  stages             String
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("levels")
+}
+
+model Achievement {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  iconUrl     String   @map("icon_url")
+  rarity      String
+  criteria    String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("achievements")
+}
+
+model TeachingResource {
+  id          String   @id @default(cuid())
+  title       String
+  type        String
+  category    String
+  url         String
+  description String
+  tags        String
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("teaching_resources")
+}

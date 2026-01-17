@@ -1,0 +1,343 @@
+# Implementation Plan: UI Redesign
+
+## Overview
+
+本实现计划将羽智课堂的 UI 重构分解为可执行的编码任务。采用渐进式实现策略：先建立设计系统基础，再构建组件库，最后重构各页面。使用 TypeScript + Tailwind CSS + Next.js 14 技术栈。
+
+## Tasks
+
+- [x] 1. 设计系统基础 - Tailwind 配置更新
+  - [x] 1.1 更新 tailwind.config.js 颜色系统
+    - 定义纯白背景色和精致灰阶 (gray-50 到 gray-900)
+    - 定义品牌色 primary (靛蓝色系 50-900)
+    - 定义语义色 success, warning, error
+    - _Requirements: 1.1, 1.2, 1.3, 1.4_
+  - [x] 1.2 更新 tailwind.config.js 字体和排版
+    - 配置 fontFamily: Inter + Noto Sans SC
+    - 配置 fontSize: 12px-48px 含 lineHeight 和 letterSpacing
+    - _Requirements: 1.5, 1.6_
+  - [x] 1.3 更新 tailwind.config.js 间距和圆角
+    - 配置 spacing: 基于 4px 增量 (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96)
+    - 配置 borderRadius: 4, 8, 12, 16, 20, 24px
+    - _Requirements: 1.7, 1.8_
+  - [x] 1.4 更新 tailwind.config.js 阴影和动画
+    - 配置 boxShadow: none, xs, sm, DEFAULT, md, lg
+    - 配置 animation 和 keyframes: fadeIn, slideUp, scaleIn
+    - 配置 transitionDuration 和 transitionTimingFunction
+    - _Requirements: 1.9, 7.1, 7.2, 7.3, 7.4, 7.5_
+  - [x] 1.5 编写设计令牌属性测试
+    - **Property 1: Spacing System Consistency**
+    - **Validates: Requirements 1.7**
+
+- [x] 2. 全局样式重构 - globals.css
+  - [x] 2.1 重构 CSS 变量和基础样式
+    - 定义 CSS 自定义属性用于主题切换
+    - 配置 html/body 基础样式
+    - 配置 ::selection 和 :focus-visible 样式
+    - _Requirements: 1.10, 9.4_
+  - [x] 2.2 重构按钮组件样式
+    - 实现 .btn-primary, .btn-secondary, .btn-ghost, .btn-danger
+    - 实现 .btn-icon 图标按钮样式
+    - 配置 hover, active, disabled 状态
+    - _Requirements: 2.1_
+  - [x] 2.3 重构卡片组件样式
+    - 实现 .card, .card-interactive, .card-highlight, .card-outline
+    - 配置 hover 状态和过渡动画
+    - _Requirements: 2.2_
+  - [x] 2.4 重构输入框组件样式
+    - 实现 .input 基础样式
+    - 配置 focus, error, disabled 状态
+    - _Requirements: 2.3_
+  - [x] 2.5 重构标签和进度组件样式
+    - 实现 .badge, .badge-primary, .badge-success, .badge-neutral
+    - 实现 .progress-bar, .progress-fill, .progress-dot 系列
+    - _Requirements: 2.4, 2.6_
+  - [x] 2.6 重构导航和布局样式
+    - 实现 .navbar, .bottom-nav, .bottom-nav-item
+    - 实现 .page-container, .content-wrapper
+    - 实现 .page-title, .section-title, .text-muted
+    - _Requirements: 2.5, 4.9_
+  - [x] 2.7 重构加载状态样式
+    - 实现 .spinner, .skeleton
+    - 配置动画效果
+    - _Requirements: 2.7_
+  - [x] 2.8 添加工具类和响应式样式
+    - 实现 .pb-safe, .pt-safe 安全区域
+    - 实现 .line-clamp-1, .line-clamp-2
+    - 实现 .scrollbar-hide
+    - 配置响应式媒体查询
+    - _Requirements: 8.8_
+  - [x] 2.9 编写样式属性测试
+    - **Property 8: Animation Duration Limits**
+    - **Validates: Requirements 7.10**
+
+- [x] 3. Checkpoint - 设计系统验证
+  - 确保 Tailwind 配置正确加载
+  - 确保全局样式正确应用
+  - 运行现有测试确保无回归
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 4. 基础 UI 组件库
+  - [x] 4.1 创建 Button 组件
+    - 实现 ButtonProps 接口
+    - 支持 variant: primary, secondary, ghost, danger
+    - 支持 size: sm, md, lg
+    - 支持 disabled, loading, icon 属性
+    - _Requirements: 2.1_
+  - [x] 4.2 创建 Card 组件
+    - 实现 CardProps 接口
+    - 支持 variant: default, interactive, highlight, outline
+    - 支持 padding: none, sm, md, lg
+    - _Requirements: 2.2_
+  - [x] 4.3 创建 Input 组件
+    - 实现 InputProps 接口
+    - 支持 type, size, placeholder, error, disabled
+    - 支持 icon 前缀
+    - _Requirements: 2.3_
+  - [x] 4.4 创建 Badge 组件
+    - 实现 BadgeProps 接口
+    - 支持 variant: primary, success, warning, error, neutral
+    - 支持 size: sm, md
+    - _Requirements: 2.4_
+  - [x] 4.5 创建 Avatar 组件
+    - 实现 AvatarProps 接口
+    - 支持 src, name, size
+    - 支持 fallback 显示首字母
+    - _Requirements: 2.10_
+  - [x] 4.6 创建 Progress 组件
+    - 实现 ProgressBar 线性进度条
+    - 实现 StepProgress 步骤点进度
+    - 实现 CircularProgress 圆形进度
+    - _Requirements: 2.6_
+  - [x] 4.7 创建 Skeleton 组件
+    - 实现 SkeletonProps 接口
+    - 支持 variant: text, circular, rectangular
+    - 支持自定义宽高
+    - _Requirements: 2.7_
+  - [x] 4.8 创建 Modal 组件
+    - 实现 ModalProps 接口
+    - 支持 size: sm, md, lg, full
+    - 实现 backdrop blur 效果
+    - 支持键盘关闭 (Escape)
+    - _Requirements: 2.8_
+  - [x] 4.9 创建组件导出索引
+    - 创建 src/components/ui/index.ts
+    - 导出所有 UI 组件
+    - _Requirements: 2.1-2.10_
+  - [x] 4.10 编写组件属性测试
+    - **Property 2: Focus Indicator Visibility**
+    - **Property 3: Disabled State Consistency**
+    - **Property 11: Accessibility Attributes**
+    - **Validates: Requirements 2.11, 2.12, 9.3, 9.4, 9.5, 9.8, 9.10**
+
+- [x] 5. 布局组件
+  - [x] 5.1 创建 PageContainer 组件
+    - 实现页面容器布局
+    - 支持 maxWidth 配置
+    - 支持 padding 配置
+    - _Requirements: 5.7_
+  - [x] 5.2 创建 Navbar 组件
+    - 实现顶部导航栏
+    - 支持 title, showBack, rightAction
+    - 支持 transparent 模式
+    - _Requirements: 2.5, 3.1, 4.1_
+  - [x] 5.3 创建 BottomNav 组件
+    - 实现底部标签导航
+    - 支持 items 配置
+    - 支持 activeId 高亮
+    - _Requirements: 2.5, 4.2_
+  - [x] 5.4 创建 Sidebar 组件 (桌面端)
+    - 实现侧边栏导航
+    - 支持 collapsed 折叠模式
+    - 支持 badge 数字标记
+    - _Requirements: 8.6_
+  - [x] 5.5 编写布局组件测试
+    - **Property 9: Touch Target Size**
+    - **Property 13: Interactive Element Spacing**
+    - **Validates: Requirements 8.5, 9.9**
+
+- [x] 6. Checkpoint - 组件库验证
+  - 确保所有组件正确渲染
+  - 确保组件支持所有 variants
+  - 确保无障碍属性正确
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 7. 落地页重构
+  - [x] 7.1 重构落地页导航栏
+    - 实现浮动导航栏效果
+    - 添加 logo、品牌名、CTA 按钮
+    - 实现 backdrop-blur 效果
+    - _Requirements: 3.1_
+  - [x] 7.2 重构落地页 Hero 区域
+    - 实现标签、主标题、副标题
+    - 实现双 CTA 按钮布局
+    - 实现统计数据展示
+    - 添加 staggered 动画效果
+    - _Requirements: 3.2, 3.3, 3.9_
+  - [x] 7.3 重构落地页功能特点区域
+    - 实现 Bento Grid 布局
+    - 创建 4 个功能卡片
+    - 添加图标和描述
+    - _Requirements: 3.4_
+  - [x] 7.4 重构落地页学习流程区域
+    - 实现 4 步骤时间线布局
+    - 添加步骤编号和描述
+    - 实现连接线效果
+    - _Requirements: 3.5_
+  - [x] 7.5 重构落地页角色选择区域
+    - 实现深色背景区域
+    - 创建学生和教师入口卡片
+    - 添加功能列表和 CTA
+    - _Requirements: 3.6_
+  - [x] 7.6 重构落地页页脚
+    - 实现品牌信息展示
+    - 添加版权信息
+    - _Requirements: 3.7_
+  - [x] 7.7 编写落地页属性测试
+    - **Property 4: Section Whitespace**
+    - **Validates: Requirements 3.10**
+
+- [ ] 8. 学生端重构
+  - [x] 8.1 重构学生端布局
+    - 更新 layout.tsx 使用新设计系统
+    - 配置页面容器和内容区域
+    - _Requirements: 4.9, 4.10_
+  - [x] 8.2 重构学生端 Dashboard 顶部导航
+    - 实现极简顶部导航栏
+    - 添加 logo 和用户头像
+    - _Requirements: 4.1_
+  - [x] 8.3 重构学生端 Dashboard 问候区域
+    - 实现个性化问候语
+    - 显示用户名称
+    - _Requirements: 4.3_
+  - [x] 8.4 重构学生端当前课程卡片
+    - 实现课程卡片为主焦点
+    - 显示周数、进度、标题、描述
+    - 添加继续学习入口
+    - _Requirements: 4.4_
+  - [x] 8.5 重构学生端课程进度指示器
+    - 实现圆点时间线进度
+    - 显示完成、当前、待完成状态
+    - _Requirements: 4.5_
+  - [x] 8.6 重构学生端本周任务列表
+    - 实现任务列表卡片
+    - 添加复选框完成状态
+    - _Requirements: 4.6_
+  - [~] 8.7 重构学生端快捷入口
+    - 实现 2 列快捷入口网格
+    - 添加游戏闯关和智能推荐入口
+    - _Requirements: 4.7_
+  - [~] 8.8 重构学生端底部导航
+    - 实现 4 Tab 底部导航
+    - 配置 Learn, Train, Discover, Profile
+    - _Requirements: 4.2_
+  - [~] 8.9 编写学生端属性测试
+    - **Property 5: Personalized Greeting**
+    - **Validates: Requirements 4.3**
+
+- [ ] 9. Checkpoint - 学生端验证
+  - 确保学生端页面正确渲染
+  - 确保导航功能正常
+  - 确保响应式布局正确
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 10. 教师端重构
+  - [~] 10.1 重构教师端 Dashboard 头部
+    - 实现工作台标题和用户信息
+    - 添加退出按钮
+    - _Requirements: 5.1_
+  - [~] 10.2 重构教师端班级选择器
+    - 实现水平班级选择器
+    - 支持多班级切换
+    - _Requirements: 5.6_
+  - [~] 10.3 重构教师端统计卡片
+    - 实现 4 个统计卡片网格
+    - 显示班级人数、平均分、参与率、关注数
+    - 添加趋势指示器
+    - _Requirements: 5.2, 5.8_
+  - [~] 10.4 重构教师端 Cockpit Dashboard
+    - 更新驾驶舱组件样式
+    - 应用新设计系统
+    - _Requirements: 5.3_
+  - [~] 10.5 重构教师端详细分析区域
+    - 更新 ClassOverview 组件样式
+    - 应用新设计系统
+    - _Requirements: 5.4_
+  - [~] 10.6 重构教师端功能入口网格
+    - 实现 5 个功能入口卡片
+    - 添加图标和描述
+    - _Requirements: 5.5_
+  - [~] 10.7 添加教师端加载状态
+    - 实现 Skeleton 加载状态
+    - 应用到数据加载区域
+    - _Requirements: 5.9_
+  - [~] 10.8 编写教师端属性测试
+    - **Property 6: Class Selector Visibility**
+    - **Validates: Requirements 5.6**
+
+- [ ] 11. 无障碍和对比度优化
+  - [~] 11.1 验证和优化颜色对比度
+    - 检查所有文本颜色对比度
+    - 调整不符合 WCAG 的颜色
+    - _Requirements: 9.1, 9.2_
+  - [~] 11.2 添加 ARIA 属性
+    - 为所有交互组件添加 aria-label
+    - 为表单添加 label 关联
+    - _Requirements: 9.5, 9.8_
+  - [~] 11.3 优化键盘导航
+    - 确保所有交互元素可聚焦
+    - 添加键盘事件处理
+    - _Requirements: 9.3_
+  - [~] 11.4 优化错误状态指示
+    - 确保错误不仅依赖颜色
+    - 添加图标和文本指示
+    - _Requirements: 9.6_
+  - [~] 11.5 编写无障碍属性测试
+    - **Property 10: Color Contrast Compliance**
+    - **Property 12: Error State Indicators**
+    - **Validates: Requirements 9.1, 9.2, 9.6**
+
+- [ ] 12. 响应式布局优化
+  - [~] 12.1 优化移动端布局
+    - 确保单列布局在 < 640px
+    - 优化触摸目标尺寸
+    - _Requirements: 8.2, 8.5_
+  - [~] 12.2 优化平板端布局
+    - 实现 2 列网格在 768px-1024px
+    - _Requirements: 8.3_
+  - [~] 12.3 优化桌面端布局
+    - 实现多列网格在 > 1024px
+    - 显示侧边栏替代底部导航
+    - _Requirements: 8.4, 8.6_
+  - [~] 12.4 编写响应式属性测试
+    - **Property 7: Typography Consistency**
+    - **Validates: Requirements 6.8, 6.9**
+
+- [ ] 13. 暗色模式支持 (可选)
+  - [~] 13.1 定义暗色模式 CSS 变量
+    - 添加 dark mode 颜色令牌
+    - 配置 prefers-color-scheme 媒体查询
+    - _Requirements: 10.1, 10.2, 10.3, 10.5_
+  - [~] 13.2 实现主题切换功能
+    - 创建 ThemeProvider 组件
+    - 实现主题切换按钮
+    - 持久化用户偏好到 localStorage
+    - _Requirements: 10.6, 10.7_
+  - [~] 13.3 编写暗色模式属性测试
+    - **Property 14: Dark Mode Contrast**
+    - **Property 15: Theme Persistence**
+    - **Validates: Requirements 10.4, 10.7**
+
+- [ ] 14. Final Checkpoint - 完整验证
+  - 运行所有测试确保通过
+  - 验证所有页面在不同设备上的显示
+  - 验证无障碍合规性
+  - Ensure all tests pass, ask the user if questions arise.
+
+## Notes
+
+- All tasks are required for comprehensive implementation
+- Each task references specific requirements for traceability
+- Checkpoints ensure incremental validation
+- Property tests validate universal correctness properties
+- Unit tests validate specific examples and edge cases
